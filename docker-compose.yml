@@ -1,0 +1,43 @@
+services:
+  web:
+    build: ./web
+    container_name: proyecto_web
+    ports:
+      - "3001:80"
+    networks:
+      - frontend-network
+    depends_on:
+      - app
+    restart: unless-stopped
+
+  app:
+    build: ./app
+    container_name: proyecto_app
+    networks:
+      - frontend-network
+      - backend-network
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.0
+    container_name: proyecto_db
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: empresa
+      MYSQL_USER: usuario
+      MYSQL_PASSWORD: clave
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - backend-network
+    restart: unless-stopped
+
+networks:
+  frontend-network:
+  backend-network:
+
+volumes:
+  mysql-data:
